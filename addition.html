@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Roblox 數學挑戰</title>
+    <style>
+        /* --- 變數設定 --- */
+        :root {
+            --bg-sky-top: #87CEEB;
+            --bg-sky-bottom: #B0E0E6;
+            --dark-panel: #2C313C;
+            --light-panel: #F0F5F9;
+            --accent-yellow: #FFD700;
+            --accent-red: #FF6B6B;
+            --accent-blue: #5D9CEC;
+            --btn-text: #2C3E50;
+            --shadow-color: #BDC3C7;
+            --modal-bg: rgba(0, 0, 0, 0.7); /* 黑色半透明背景 */
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Arial Rounded MT Bold', '微軟正黑體', sans-serif;
+            background: linear-gradient(to bottom, var(--bg-sky-top), var(--bg-sky-bottom));
+            margin: 0;
+            padding: 0;
+            height: 100dvh; 
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* --- 遊戲主容器 --- */
+        .game-wrapper {
+            width: 90%;
+            max-width: 450px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding-bottom: 20px;
+            padding-top: env(safe-area-inset-top, 20px);
+        }
+
+        .spacer-top { height: 5vh; min-height: 40px; }
+        .hidden { display: none !important; }
+
+        /* ====================
+           1. 起始畫面
+           ==================== */
+        #start-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .char-img {
+            width: 180px;
+            height: 180px;
+            background-image: url('https://placehold.co/200x200/png?text=Roblox+Char');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            margin-bottom: 20px;
+            /* 增加一點浮動動畫 */
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .title-text {
+            color: white;
+            font-size: 36px;
+            font-weight: 900;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+        }
+        
+        .start-btn-green {
+            background-color: #2ECC71;
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 24px;
+            border-radius: 12px;
+            box-shadow: 0 5px 0 #219653;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 30px;
+        }
+        .start-btn-green:active { transform: translateY(5px); box-shadow: none; }
+
+        /* ====================
+           2. 遊戲畫面
+           ==================== */
+        .stats-bar {
+            background-color: var(--dark-panel);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+        .coin-display { font-size: 24px; color: var(--accent-yellow); font-weight: bold; }
+        .level-num { font-size: 20px; color: white; font-weight: bold; }
+
+        .question-hint-pill {
+            background-color: var(--accent-yellow);
+            color: black;
+            font-weight: bold;
+            padding: 8px 25px;
+            border-radius: 20px;
+            border: 2px solid black;
+            text-align: center;
+            width: fit-content;
+            margin: 0 auto;
+            position: relative;
+            top: 15px;
+            z-index: 10;
+            font-size: 16px;
+        }
+
+        .question-card {
+            background-color: var(--light-panel);
+            border-radius: 20px;
+            border: 3px solid var(--dark-panel);
+            padding: 30px 15px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            flex-grow: 1;
+            justify-content: center;
+            max-height: 50vh;
+        }
+
+        .blocks-viz {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .block-group {
+            padding: 8px;
+            border-radius: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+            min-width: 60px;
+        }
+        .bg-red { background-color: #FFEBEB; border: 2px solid #ffcccc; }
+        .bg-blue { background-color: #EBF5FF; border: 2px solid #cce5ff; }
+
+        .lego-block {
+            width: 16px; height: 16px;
+            border-radius: 2px;
+            display: inline-block;
+        }
+        .lb-red { background-color: var(--accent-red); box-shadow: 0 2px 0 #cc5555; }
+        .lb-blue { background-color: var(--accent-blue); box-shadow: 0 2px 0 #4a7bc2; }
+
+        .equation-box {
+            background-color: var(--dark-panel);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-size: 40px;
+            font-weight: 900;
+        }
+        .eq-red { color: var(--accent-red); }
+        .eq-blue { color: var(--accent-blue); }
+        .eq-yellow { color: var(--accent-yellow); }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .ans-btn {
+            background-color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 15px 0;
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--btn-text);
+            box-shadow: 0 6px 0 var(--shadow-color);
+            cursor: pointer;
+            transition: transform 0.1s;
+            width: 100%;
+        }
+        .ans-btn:active { transform: translateY(6px); box-shadow: none; background-color: #f0f0f0; }
+
+        /* 答錯時震動 */
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+        .shake-animation { animation: shake 0.4s; background-color: #FF6B6B !important; color: white !important; }
+
+        /* ====================
+           3. 慶祝畫面 (Modal)
+           ==================== */
+        #success-modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: var(--modal-bg);
+            backdrop-filter: blur(5px); /* 模糊背景 */
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+
+        .success-card {
+            background-color: white;
+            width: 80%;
+            max-width: 350px;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            border: 5px solid var(--accent-yellow);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transform: scale(0.8);
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .success-title {
+            font-size: 32px;
+            color: #2ECC71;
+            margin: 0 0 10px 0;
+            font-weight: 900;
+        }
+
+        .success-img {
+            width: 120px;
+            height: 120px;
+            margin: 10px auto;
+            /* 這裡使用一個開心的表情圖片 */
+            background-image: url('https://placehold.co/150x150/FFD700/ffffff?text=Happy!');
+            background-size: cover;
+            border-radius: 50%;
+            border: 4px solid #2ECC71;
+        }
+
+        .reward-text {
+            font-size: 24px;
+            color: var(--btn-text);
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes popIn { to { transform: scale(1); } }
+
+    </style>
+</head>
+<body>
+
+    <div id="success-modal" class="hidden">
+        <div class="success-card">
+            <h1 class="success-title">太棒了!</h1>
+            <div class="success-img"></div>
+            <div class="reward-text">
+                💰 +10 金幣
+            </div>
+        </div>
+    </div>
+
+    <div class="game-wrapper">
+        <div class="spacer-top"></div>
+
+        <div id="start-screen">
+            <div class="char-img"></div>
+            <div class="title-text">
+                方塊數學<br>
+                <span style="color:var(--accent-yellow)">大挑戰</span>
+            </div>
+            <p style="color:white; font-size:16px; margin-top:10px;">準備好收集金幣了嗎？</p>
+            <button class="start-btn-green" onclick="startGame()">開始遊戲 ▶</button>
+        </div>
+
+        <div id="game-ui" class="hidden" style="flex-direction: column; height: 100%;">
+            <div class="stats-bar">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="font-size:24px;">💰</span>
+                    <div>
+                        <div style="font-size:10px; color:#aaa; line-height:1;">金幣</div>
+                        <div id="score" class="coin-display">0</div>
+                    </div>
+                </div>
+                <div>
+                    <div style="font-size:10px; color:#aaa; line-height:1;">關卡</div>
+                    <div id="level" class="level-num">1</div>
+                </div>
+            </div>
+
+            <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center;">
+                <div class="question-hint-pill">這一題是多少呢？</div>
+                <div class="question-card">
+                    <div class="blocks-viz">
+                        <div id="viz-left" class="block-group bg-red"></div>
+                        <div style="font-size:30px; color:#555;">+</div>
+                        <div id="viz-right" class="block-group bg-blue"></div>
+                    </div>
+
+                    <div class="equation-box">
+                        <span id="num-left" class="eq-red">9</span>
+                        <span>+</span>
+                        <span id="num-right" class="eq-blue">9</span>
+                        <span>=</span>
+                        <span class="eq-yellow">?</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="options-grid" id="options-area"></div>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let level = 1;
+        let answer = 0;
+        let canClick = true;
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            if (type === 'win') {
+                // 勝利音效：高音階
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else {
+                // 錯誤音效
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+        function startGame() {
+            document.getElementById('start-screen').classList.add('hidden');
+            const gameUI = document.getElementById('game-ui');
+            gameUI.classList.remove('hidden');
+            gameUI.style.display = 'flex';
+            nextQuestion();
+        }
+
+        function drawBlocks(containerId, count, cssClass) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            for(let i=0; i<count; i++) {
+                let div = document.createElement('div');
+                div.className = `lego-block ${cssClass}`;
+                container.appendChild(div);
+            }
+        }
+
+        function nextQuestion() {
+            canClick = true;
+            const n1 = Math.floor(Math.random() * 9) + 1;
+            const n2 = Math.floor(Math.random() * 9) + 1;
+            answer = n1 + n2;
+
+            document.getElementById('num-left').innerText = n1;
+            document.getElementById('num-right').innerText = n2;
+            document.getElementById('level').innerText = level;
+
+            drawBlocks('viz-left', n1, 'lb-red');
+            drawBlocks('viz-right', n2, 'lb-blue');
+
+            let options = [answer];
+            while(options.length < 3) {
+                let offset = Math.floor(Math.random() * 5) - 2;
+                let fake = answer + offset;
+                if(fake > 0 && !options.includes(fake)) {
+                    options.push(fake);
+                }
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            const btnContainer = document.getElementById('options-area');
+            btnContainer.innerHTML = '';
+            
+            options.forEach(opt => {
+                let btn = document.createElement('button');
+                btn.className = 'ans-btn';
+                btn.innerText = opt;
+                btn.onclick = () => check(opt, btn);
+                btnContainer.appendChild(btn);
+            });
+        }
+
+        function showSuccessModal() {
+            const modal = document.getElementById('success-modal');
+            modal.classList.remove('hidden');
+            
+            // 播放勝利音效
+            playSound('win');
+
+            // 1.5秒後關閉並下一題
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                nextQuestion();
+            }, 1500);
+        }
+
+        function check(selected, btn) {
+            if(!canClick) return;
+
+            if(selected === answer) {
+                // 答對邏輯
+                canClick = false; // 鎖定點擊
+                score += 10;
+                level++;
+                document.getElementById('score').innerText = score;
+                
+                // 顯示鼓勵畫面
+                showSuccessModal();
+
+            } else {
+                // 答錯邏輯
+                playSound('lose');
+                btn.classList.add('shake-animation'); // 震動特效
+                btn.innerText = "Oof!";
+                
+                setTimeout(() => {
+                    btn.classList.remove('shake-animation');
+                    btn.innerText = selected;
+                }, 500);
+            }
+        }
+    </script>
+</body>
+</html>
